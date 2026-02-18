@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Division Hero: Porogapit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f7fee7;
+            background-image: radial-gradient(#ecfccb 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .title-font { font-family: 'Fredoka One', cursive; }
+        
+        .game-card {
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            border: 8px solid #84cc16;
+            position: relative;
+        }
+
+        .math-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+            user-select: none;
+        }
+
+        /* Struktur Porogapit Utama */
+        .porogapit-wrapper {
+            display: inline-grid;
+            grid-template-columns: auto auto;
+            align-items: end;
+        }
+
+        .divisor-text {
+            font-size: 2.5rem;
+            font-family: 'Fredoka One', cursive;
+            padding-right: 12px;
+            padding-bottom: 5px;
+            color: #1a2e05;
+        }
+
+        .main-bracket-container {
+            border-left: 5px solid #1a2e05;
+            border-top: 5px solid #1a2e05;
+            border-top-left-radius: 20px;
+            padding: 15px 20px 10px 15px;
+            display: flex;
+            gap: 8px;
+            position: relative;
+        }
+
+        /* Area Jawaban di Atas Garis */
+        .answer-area {
+            position: absolute;
+            top: -65px;
+            left: 15px;
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Kolom untuk menyelaraskan angka ke bawah */
+        .calculation-column {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-left: 75px; /* Menyesuaikan dengan lebar divisor + bracket */
+            gap: 8px;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .row-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .digit-row {
+            display: flex;
+            gap: 5px;
+            height: 55px;
+            align-items: center;
+        }
+
+        .box-input {
+            width: 45px;
+            height: 50px;
+            border: 2px solid #d9f99d;
+            background: #f9fef0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.8rem;
+            color: #4d7c0f;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .box-input:focus {
+            border-color: #84cc16;
+            background: white;
+            box-shadow: 0 0 8px rgba(132, 204, 22, 0.4);
+        }
+
+        .digit-static {
+            font-size: 2.5rem;
+            text-align: center;
+            width: 45px;
+            color: #1a2e05;
+        }
+
+        .sub-line {
+            width: 100%;
+            height: 4px;
+            background: #1a2e05;
+            margin: 5px 0;
+            position: relative;
+            min-width: 120px;
+        }
+
+        .minus-sign {
+            position: absolute;
+            right: -30px;
+            top: -18px;
+            font-size: 2rem;
+            color: #1a2e05;
+        }
+
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="game-card">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <button onclick="switchLang()" class="bg-lime-50 text-lime-700 px-4 py-2 rounded-xl font-bold text-xs border border-lime-100 shadow-sm transition hover:bg-lime-100">
+                <span id="lang-btn">INDONESIA / ENGLISH</span>
+            </button>
+            <div id="lvl-tag" class="bg-lime-600 text-white px-5 py-2 rounded-full font-bold title-font text-sm shadow-md">
+                SOAL 1 / 35
+            </div>
+        </div>
+
+        <!-- Instruksi -->
+        <div class="text-center mb-10">
+            <h2 id="instruct" class="text-slate-700 font-bold text-xl mb-1">Ayo Selesaikan Porogapit!</h2>
+            <p id="sub-instruct" class="text-lime-500 text-xs font-bold uppercase tracking-widest">Isi kotak agar pembagiannya selesai</p>
+        </div>
+
+        <!-- Area Porogapit -->
+        <div class="math-area">
+            <div class="porogapit-wrapper">
+                <div class="divisor-text" id="display-divisor">5</div>
+                <div class="main-bracket-container">
+                    <!-- Area Jawaban Atas -->
+                    <div class="answer-area" id="top-answer-boxes"></div>
+                    <!-- Dividend Tengah -->
+                    <div id="display-dividend" class="flex gap-[5px]"></div>
+                </div>
+            </div>
+
+            <!-- Area Perhitungan Bawah -->
+            <div class="calculation-column" id="calc-steps">
+                <!-- Diisi via JS -->
+            </div>
+        </div>
+
+        <div id="feedback" class="text-center h-8 my-4 font-bold text-sm transition-all duration-300"></div>
+
+        <!-- Tombol Aksi -->
+        <button onclick="checkAnswer()" id="btn-check" class="w-full bg-lime-600 hover:bg-lime-700 text-white title-font text-2xl py-5 rounded-3xl shadow-[0_8px_0_#4d7c0f] transition-all active:translate-y-1 active:shadow-none mb-8">
+            PERIKSA JAWABAN
+        </button>
+
+        <!-- Navigasi -->
+        <div class="flex justify-between items-center pt-6 border-t-2 border-dashed border-lime-100">
+            <button id="prev-btn" onclick="nav(-1)" class="nav-btn text-slate-400 hover:text-lime-600 font-bold flex items-center gap-2 transition">
+                <span class="text-2xl">⬅</span> <span id="lbl-prev">Kembali</span>
+            </button>
+            <button id="next-btn" onclick="nav(1)" class="nav-btn text-slate-400 hover:text-lime-600 font-bold flex items-center gap-2 transition">
+                <span id="lbl-next">Lanjut</span> <span class="text-2xl">➡</span>
+            </button>
+        </div>
+
+        <!-- Layar Kemenangan -->
+        <div id="win-screen" class="hidden absolute inset-0 bg-white rounded-[2.5rem] z-50 flex flex-col items-center justify-center text-center p-12">
+            <div class="text-9xl mb-6">✨</div>
+            <h1 class="title-font text-4xl text-lime-600 mb-3" id="win-title">Luar Biasa!</h1>
+            <p class="text-slate-500 text-lg mb-10" id="win-desc">Kamu sekarang adalah Pahlawan Pembagian!</p>
+            <button onclick="location.reload()" class="bg-lime-600 text-white title-font text-xl px-12 py-4 rounded-2xl shadow-lg hover:bg-lime-700 transition">MAIN LAGI</button>
+        </div>
+    </div>
+
+    <script>
+        let curLevel = 1;
+        let lang = 'id';
+        let questions = [];
+
+        const ui = {
+            id: {
+                instruct: "Ayo Selesaikan Porogapit!",
+                sub: "Isi kotak agar pembagiannya selesai",
+                check: "PERIKSA JAWABAN",
+                prev: "Kembali",
+                next: "Lanjut",
+                correct: "Hebat! Jawabanmu Tepat Sekali! ✨",
+                wrong: "Ada angka yang belum pas, ayo coba lagi! ❌",
+                incomplete: "Wah, kotaknya masih ada yang kosong!",
+                winT: "Luar Biasa!",
+                winD: "Kamu telah menyelesaikan semua 35 tantangan pembagian!"
+            },
+            en: {
+                instruct: "Solve the Long Division!",
+                sub: "Fill in the boxes to finish the division",
+                check: "CHECK ANSWER",
+                prev: "Back",
+                next: "Next",
+                correct: "Great! Your answer is perfect! ✨",
+                wrong: "Some numbers are not right, try again! ❌",
+                incomplete: "Wait, some boxes are still empty!",
+                winT: "Amazing!",
+                winD: "You have completed all 35 division challenges!"
+            }
+        };
+
+        function generateData() {
+            questions = [];
+            for(let i=1; i<=35; i++) {
+                let divisor, res, dividend;
+                if(i <= 15) {
+                    divisor = Math.floor(Math.random() * 6) + 2; 
+                    res = Math.floor(Math.random() * 15) + 12;
+                } else {
+                    divisor = Math.floor(Math.random() * 8) + 3;
+                    res = Math.floor(Math.random() * 50) + 35;
+                }
+                dividend = res * divisor;
+                questions.push({ dividend, divisor, res });
+            }
+        }
+
+        function render() {
+            const q = questions[curLevel - 1];
+            const t = ui[lang];
+            
+            document.getElementById('instruct').innerText = t.instruct;
+            document.getElementById('sub-instruct').innerText = t.sub;
+            document.getElementById('btn-check').innerText = t.check;
+            document.getElementById('lbl-prev').innerText = t.prev;
+            document.getElementById('lbl-next').innerText = t.next;
+            document.getElementById('lvl-tag').innerText = `SOAL ${curLevel} / 35`;
+            document.getElementById('feedback').innerText = '';
+
+            document.getElementById('display-divisor').innerText = q.divisor;
+            
+            const divStr = q.dividend.toString();
+            const resStr = q.res.toString();
+            
+            // Render Dividend
+            document.getElementById('display-dividend').innerHTML = divStr.split('').map(d => `<div class="digit-static">${d}</div>`).join('');
+            
+            // Render Jawaban Atas
+            document.getElementById('top-answer-boxes').innerHTML = resStr.split('').map(d => 
+                `<input type="text" maxlength="1" class="box-input" data-val="${d}">`
+            ).join('');
+
+            // Logika Perhitungan Bawah
+            const firstDigit = parseInt(divStr[0]);
+            let used, step1_val, step1_res;
+            if (firstDigit >= q.divisor) {
+                used = 1;
+                step1_val = firstDigit;
+            } else {
+                used = 2;
+                step1_val = parseInt(divStr.substring(0, 2));
+            }
+            
+            step1_res = Math.floor(step1_val / q.divisor);
+            const p1 = step1_res * q.divisor;
+            const sisa1 = step1_val - p1;
+            const step2_val = parseInt(sisa1.toString() + divStr.substring(used));
+            const p2 = step2_val;
+
+            let stepsHtml = `
+                <!-- Pengurang Pertama -->
+                <div class="digit-row">
+                    ${p1.toString().split('').map(d => `<input type="text" maxlength="1" class="box-input" data-val="${d}">`).join('')}
+                </div>
+                <div class="sub-line" style="max-width: ${used * 50}px">
+                    <span class="minus-sign">−</span>
+                </div>
+                <!-- Hasil Sisa + Turun Angka -->
+                <div class="digit-row">
+                    ${step2_val.toString().split('').map(d => `<input type="text" maxlength="1" class="box-input" data-val="${d}">`).join('')}
+                </div>
+                <!-- Pengurang Kedua -->
+                <div class="digit-row">
+                    ${p2.toString().split('').map(d => `<input type="text" maxlength="1" class="box-input" data-val="${d}">`).join('')}
+                </div>
+                <div class="sub-line" style="max-width: 120px">
+                    <span class="minus-sign">−</span>
+                </div>
+                <!-- Hasil Nol -->
+                <div class="digit-row">
+                    <input type="text" maxlength="1" class="box-input" data-val="0">
+                </div>
+            `;
+            
+            document.getElementById('calc-steps').innerHTML = stepsHtml;
+
+            // Focus management
+            const inputs = document.querySelectorAll('.box-input');
+            inputs.forEach((input, idx) => {
+                input.addEventListener('input', () => {
+                    if(input.value.length === 1 && idx < inputs.length - 1) inputs[idx+1].focus();
+                });
+                input.addEventListener('keydown', (e) => {
+                    if(e.key === "Backspace" && input.value === "" && idx > 0) inputs[idx-1].focus();
+                });
+            });
+
+            document.getElementById('prev-btn').disabled = curLevel === 1;
+            document.getElementById('next-btn').disabled = curLevel === 35;
+        }
+
+        function checkAnswer() {
+            const inputs = document.querySelectorAll('.box-input');
+            const t = ui[lang];
+            let allFilled = true;
+            let allCorrect = true;
+
+            inputs.forEach(input => {
+                if (input.value === '') allFilled = false;
+                if (input.value !== input.getAttribute('data-val')) {
+                    allCorrect = false;
+                    input.style.borderColor = "#fb7185";
+                    input.style.backgroundColor = "#fff1f2";
+                } else {
+                    input.style.borderColor = "#84cc16";
+                    input.style.backgroundColor = "#f0fdf4";
+                }
+            });
+
+            if (!allFilled) {
+                showFeedback(t.incomplete, '#eab308');
+                return;
+            }
+
+            if (allCorrect) {
+                showFeedback(t.correct, '#16a34a');
+                setTimeout(() => {
+                    if (curLevel < 35) {
+                        curLevel++;
+                        render();
+                    } else {
+                        document.getElementById('win-screen').classList.remove('hidden');
+                    }
+                }, 1500);
+            } else {
+                showFeedback(t.wrong, '#dc2626');
+                document.getElementById('app').classList.add('shake');
+                setTimeout(() => document.getElementById('app').classList.remove('shake'), 500);
+            }
+        }
+
+        function showFeedback(msg, color) {
+            const fb = document.getElementById('feedback');
+            fb.innerText = msg;
+            fb.style.color = color;
+        }
+
+        function nav(d) {
+            curLevel += d;
+            render();
+        }
+
+        function switchLang() {
+            lang = lang === 'id' ? 'en' : 'id';
+            render();
+        }
+
+        window.onload = () => {
+            generateData();
+            render();
+        };
+    </script>
+</body>
+</html>
